@@ -753,6 +753,22 @@ SENSOR_DATA = {
         "subject": ["Deine Rechnung zu"],
         "body": ["Im Anhang dieser E-Mail kommt"],
     },
+    # Portuguese CTT
+    "ctt_delivered": {
+        "email": ["no-reply@cttexpresso.pt"],
+        "subject":["está a chegar"],
+    },
+    "ctt_delivering": {
+        "email": ["no-reply@cttexpresso.pt"],
+        "subject":["está a caminho"],
+    },
+    "ctt_packages": {},
+    "ctt_tracking": {
+    "pattern": [
+        "[A-Z]{2}[0-9]{9}[A-Z]{2}",  # e.g. RD123456789PT
+        "[0-9]{22}"                  # e.g. 0010000082809458634407
+       ]
+    },
 }
 
 # Sensor definitions
