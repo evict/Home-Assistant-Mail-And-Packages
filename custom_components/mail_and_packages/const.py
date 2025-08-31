@@ -754,11 +754,11 @@ SENSOR_DATA = {
         "body": ["Im Anhang dieser E-Mail kommt"],
     },
     # Portuguese CTT
-    "ctt_delivered": {
+    "post_ctt_delivered": {
         "email": ["no-reply@cttexpresso.pt"],
         "subject":["está a chegar"],
     },
-    "ctt_delivering": {
+    "post_ctt_delivering": {
         "email": ["no-reply@cttexpresso.pt"],
         "subject":["está a caminho"],
     },
@@ -1277,6 +1277,24 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         native_unit_of_measurement="package(s)",
         icon="mdi:package-variant",
         key="rewe_lieferservice_delivered",
+    ),
+    "rewe_lieferservice_packages": SensorEntityDescription(
+        name="Rewe Lieferservice Packages",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant-closed",
+        key="rewe_lieferservice_packages",
+    ),
+    "post_ctt_delivering": SensorEntityDescription(
+            name="Post CTT Delivering",
+            native_unit_of_measurement="package(s)",
+            icon="mdi:truck-delivery",
+            key="post_ctt_delivering",
+    ),
+    "post_ctt_delivered": SensorEntityDescription(
+        name="Post CTT Delivered",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:package-variant",
+        key="pospt_ctt_delivered",
     ),
     "rewe_lieferservice_packages": SensorEntityDescription(
         name="Rewe Lieferservice Packages",
