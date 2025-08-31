@@ -214,6 +214,10 @@ AMAZON_OTP_SUBJECT = "A one-time password is required for your Amazon delivery"
 
 AMAZON_DELIEVERED_BY_OTHERS_SEARCH_TEXT = ["AMAZON"]
 
+CTT_OTP = "ctt_otp"
+CTT_OTP_SUBJECT = "está a caminho"
+CTT_OTP_REGEX = "(\n)(\\d{6})(\n)"
+
 # Sensor Data
 SENSOR_DATA = {
     # USPS
@@ -756,11 +760,11 @@ SENSOR_DATA = {
     # Portuguese CTT
     "post_ctt_delivered": {
         "email": ["no-reply@cttexpresso.pt"],
-        "subject":["está a chegar"],
+        "subject":["já chegou"],
     },
     "post_ctt_delivering": {
         "email": ["no-reply@cttexpresso.pt"],
-        "subject":["está a caminho"],
+        "subject":["está a chegar"],
     },
     "ctt_packages": {},
     "ctt_tracking": {
@@ -1285,10 +1289,10 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         key="rewe_lieferservice_packages",
     ),
     "post_ctt_delivering": SensorEntityDescription(
-            name="Post CTT Delivering",
-            native_unit_of_measurement="package(s)",
-            icon="mdi:truck-delivery",
-            key="post_ctt_delivering",
+        name="Post CTT Delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-delivery",
+        key="post_ctt_delivering",
     ),
     "post_ctt_delivered": SensorEntityDescription(
         name="Post CTT Delivered",
