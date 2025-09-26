@@ -1477,10 +1477,11 @@ def delivery_otp(account: Type[imaplib.IMAP4_SSL], body_regex: string, otp_subje
             account, address, tfmt, otp_subject,
         )
 
+        found = []
+
         if server_response == "OK":
             id_list = sdata[0].split()
             _LOGGER.debug("OTP email(s): %s", str(len(id_list)))
-            found = []
             for i in id_list:
                 data = email_fetch(account, i, "(RFC822)")[1]
                 for response_part in data:

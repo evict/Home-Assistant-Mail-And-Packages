@@ -216,7 +216,7 @@ AMAZON_DELIEVERED_BY_OTHERS_SEARCH_TEXT = ["AMAZON"]
 
 CTT_OTP = "ctt_otp"
 CTT_OTP_SUBJECT = "está a caminho"
-CTT_OTP_REGEX = "PIN\s+(\d{4})"
+CTT_OTP_REGEX = r"PIN\s+(\d{4})"
 
 # Sensor Data
 SENSOR_DATA = {
