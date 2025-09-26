@@ -216,7 +216,7 @@ AMAZON_DELIEVERED_BY_OTHERS_SEARCH_TEXT = ["AMAZON"]
 
 CTT_OTP = "ctt_otp"
 CTT_OTP_SUBJECT = "está a caminho"
-CTT_OTP_REGEX = "(\n)(\\d{6})(\n)"
+CTT_OTP_REGEX = "PIN\s+(\d{4})"
 
 # Sensor Data
 SENSOR_DATA = {
@@ -757,6 +757,14 @@ SENSOR_DATA = {
         "subject": ["Deine Rechnung zu"],
         "body": ["Im Anhang dieser E-Mail kommt"],
     },
+    # Paack
+    "post_paack_delivered": {},
+    "post_paack_delivering": {
+        "email": ["notifications@paack.co"],
+        "subject":["está a caminho"],
+    },
+    "paack_packages": {},
+    "paack_tracking": {},
     # Portuguese CTT
     "post_ctt_delivered": {
         "email": ["no-reply@cttexpresso.pt"],
@@ -1288,6 +1296,11 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant-closed",
         key="rewe_lieferservice_packages",
     ),
+    "ctt_otp": SensorEntityDescription(
+        name="Mail CTT OTP Code",
+        icon="mdi:counter",
+        key="ctt_otp",
+    ),
     "post_ctt_delivering": SensorEntityDescription(
         name="Post CTT Delivering",
         native_unit_of_measurement="package(s)",
@@ -1299,6 +1312,12 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         native_unit_of_measurement="package(s)",
         icon="mdi:package-variant",
         key="pospt_ctt_delivered",
+    ),
+    "post_ctt_delivering": SensorEntityDescription(
+        name="Paack delivering",
+        native_unit_of_measurement="package(s)",
+        icon="mdi:truck-delivery",
+        key="post_paack_delivering",
     ),
     "rewe_lieferservice_packages": SensorEntityDescription(
         name="Rewe Lieferservice Packages",

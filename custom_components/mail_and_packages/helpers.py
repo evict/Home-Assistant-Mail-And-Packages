@@ -87,6 +87,9 @@ from .const import (
     CONF_IMAP_SECURITY,
     CONF_STORAGE,
     CONF_VERIFY_SSL,
+    CTT_OTP,
+    CTT_OTP_REGEX,
+    CTT_OTP_SUBJECT,
     DEFAULT_AMAZON_DAYS,
     OVERLAY,
     SENSOR_DATA,
@@ -446,7 +449,9 @@ def fetch(
         count[sensor] = info[ATTR_COUNT]
         count[AMAZON_EXCEPTION_ORDER] = info[ATTR_ORDER]
     elif sensor == AMAZON_OTP:
-        count[sensor] = amazon_otp(account, amazon_fwds)
+        count[sensor] = delivery_otp(account, AMAZON_OTP_REGEX, AMAZON_OTP_SUBJECT, amazon_fwds)
+    elif sensor == CTT_OTP:
+        count[sensor] = delivery_otp(account, CTT_OTP_REGEX, CTT_OTP_SUBJECT, amazon_fwds)
     elif "_packages" in sensor:
         prefix = sensor.replace("_packages", "")
         delivering = fetch(hass, config, account, data, f"{prefix}_delivering")
@@ -1457,25 +1462,24 @@ def amazon_hub(account: Type[imaplib.IMAP4_SSL], fwds: Optional[str] = None) -> 
     return info
 
 
-def amazon_otp(account: Type[imaplib.IMAP4_SSL], fwds: Optional[list] = None) -> dict:
+def delivery_otp(account: Type[imaplib.IMAP4_SSL], body_regex: string, otp_subject: string, fwds: Optional[list] = None) -> dict:
     """Find Amazon exception emails.
 
     Returns dict of sensor data
     """
     tfmt = get_formatted_date()
     info = {}
-    body_regex = AMAZON_OTP_REGEX
     email_addresses = []
     email_addresses.extend(_process_amazon_forwards(fwds))
 
     for address in email_addresses:
         (server_response, sdata) = email_search(
-            account, address, tfmt, AMAZON_OTP_SUBJECT
+            account, address, tfmt, otp_subject,
         )
 
         if server_response == "OK":
             id_list = sdata[0].split()
-            _LOGGER.debug("Found Amazon OTP email(s): %s", str(len(id_list)))
+            _LOGGER.debug("OTP email(s): %s", str(len(id_list)))
             found = []
             for i in id_list:
                 data = email_fetch(account, i, "(RFC822)")[1]
@@ -1503,7 +1507,7 @@ def amazon_otp(account: Type[imaplib.IMAP4_SSL], fwds: Optional[list] = None) ->
                         if search is not None:
                             if len(search.groups()) > 1:
                                 _LOGGER.debug(
-                                    "Amazon OTP search results: %s", search.group(2)
+                                    "OTP search results: %s", search.group(2)
                                 )
                                 found.append(search.group(2))
 
