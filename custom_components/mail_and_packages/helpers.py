@@ -87,6 +87,7 @@ from .const import (
     CONF_IMAP_SECURITY,
     CONF_STORAGE,
     CONF_VERIFY_SSL,
+    CTT_ORIGINS,
     CTT_OTP,
     CTT_OTP_REGEX,
     CTT_OTP_SUBJECT,
@@ -451,7 +452,7 @@ def fetch(
     elif sensor == AMAZON_OTP:
         count[sensor] = delivery_otp(account, AMAZON_OTP_REGEX, AMAZON_OTP_SUBJECT, amazon_fwds)
     elif sensor == CTT_OTP:
-        count[sensor] = delivery_otp(account, CTT_OTP_REGEX, CTT_OTP_SUBJECT, amazon_fwds)
+        count[sensor] = delivery_otp(account, CTT_OTP_REGEX, CTT_OTP_SUBJECT, CTT_ORIGINS)
     elif "_packages" in sensor:
         prefix = sensor.replace("_packages", "")
         delivering = fetch(hass, config, account, data, f"{prefix}_delivering")
@@ -1461,56 +1462,84 @@ def amazon_hub(account: Type[imaplib.IMAP4_SSL], fwds: Optional[str] = None) -> 
 
     return info
 
+def _extract_text(msg: email.message.Message) -> str:
+    """Return the best-effort text content from an email message."""
+    texts = []
 
-def delivery_otp(account: Type[imaplib.IMAP4_SSL], body_regex: string, otp_subject: string, fwds: Optional[list] = None) -> dict:
-    """Find Amazon exception emails.
+    if msg.is_multipart():
+        for part in msg.walk():
+            ctype = part.get_content_type()  # e.g., 'text/plain', 'text/html'
+            if ctype.startswith("text/"):
+                payload = part.get_payload(decode=True)  # decodes base64/qp
+                if payload is None:
+                    continue
+                charset = part.get_content_charset() or "utf-8"
+                try:
+                    texts.append((ctype, payload.decode(charset, errors="ignore")))
+                except LookupError:
+                    texts.append((ctype, payload.decode("utf-8", errors="ignore")))
+    else:
+        payload = msg.get_payload(decode=True)  # already decodes qp/base64
+        if payload is not None:
+            charset = msg.get_content_charset() or "utf-8"
+            try:
+                texts.append((msg.get_content_type() or "text/plain",
+                              payload.decode(charset, errors="ignore")))
+            except LookupError:
+                texts.append((msg.get_content_type() or "text/plain",
+                              payload.decode("utf-8", errors="ignore")))
 
-    Returns dict of sensor data
-    """
+    # Prefer plain text if present, else first text part
+    for ctype, text in texts:
+        if ctype == "text/plain":
+            return text
+    return texts[0][1] if texts else ""
+
+
+def delivery_otp(account: Type[imaplib.IMAP4_SSL], body_regex: str,
+                 otp_subject: str, fwds: Optional[list] = None) -> dict:
+    """Find Amazon OTP emails and extract codes."""
     tfmt = get_formatted_date()
     info = {}
     email_addresses = []
     email_addresses.extend(_process_amazon_forwards(fwds))
+    found = []
+
+    pattern = re.compile(rf"{body_regex}")
 
     for address in email_addresses:
-        (server_response, sdata) = email_search(
-            account, address, tfmt, otp_subject,
-        )
+        server_response, sdata = email_search(account, address, tfmt, otp_subject)
+        if server_response != "OK":
+            continue
 
-        found = []
+        id_list = sdata[0].split()
+        _LOGGER.debug("OTP email(s): %s", str(len(id_list)))
 
-        if server_response == "OK":
-            id_list = sdata[0].split()
-            _LOGGER.debug("OTP email(s): %s", str(len(id_list)))
-            for i in id_list:
-                data = email_fetch(account, i, "(RFC822)")[1]
-                for response_part in data:
-                    if isinstance(response_part, tuple):
-                        msg = email.message_from_bytes(response_part[1])
+        for i in id_list:
+            data = email_fetch(account, i, "(RFC822)")[1]
+            for response_part in data:
+                if not isinstance(response_part, tuple):
+                    continue
 
-                        _LOGGER.debug("Email Multipart: %s", str(msg.is_multipart()))
-                        _LOGGER.debug("Content Type: %s", str(msg.get_content_type()))
+                msg = email.message_from_bytes(response_part[1])
+                _LOGGER.debug("Email Multipart: %s", str(msg.is_multipart()))
+                _LOGGER.debug("Content Type: %s", str(msg.get_content_type()))
 
-                        # Get code from message body
-                        try:
-                            _LOGGER.debug("Decoding OTP email...")
-                            email_msg = quopri.decodestring(
-                                str(msg.get_payload(0))
-                            )  # msg.get_payload(0).encode('utf-8')
-                        except Exception as err:
-                            _LOGGER.debug(
-                                "Problem decoding email message: %s", str(err)
-                            )
-                            continue
-                        email_msg = email_msg.decode("utf-8", "ignore")
-                        pattern = re.compile(rf"{body_regex}")
-                        search = pattern.search(email_msg)
-                        if search is not None:
-                            if len(search.groups()) > 1:
-                                _LOGGER.debug(
-                                    "OTP search results: %s", search.group(2)
-                                )
-                                found.append(search.group(2))
+                try:
+                    email_msg = _extract_text(msg)
+                except Exception as err:
+                    _LOGGER.debug("Problem decoding email message: %s", str(err))
+                    continue
+
+                if not email_msg:
+                    continue
+
+                m = pattern.search(email_msg)
+                if m:
+                    # If there are capture groups, prefer the first; else the whole match
+                    code = m.group(1) if m.lastindex else m.group(0)
+                    _LOGGER.debug("OTP search result: %s", code)
+                    found.append(code)
 
     info[ATTR_CODE] = found
     return info

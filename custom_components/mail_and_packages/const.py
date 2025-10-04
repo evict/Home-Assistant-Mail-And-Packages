@@ -215,8 +215,9 @@ AMAZON_OTP_SUBJECT = "A one-time password is required for your Amazon delivery"
 AMAZON_DELIEVERED_BY_OTHERS_SEARCH_TEXT = ["AMAZON"]
 
 CTT_OTP = "ctt_otp"
-CTT_OTP_SUBJECT = "está a caminho"
+CTT_OTP_SUBJECT = "está a chegar"
 CTT_OTP_REGEX = r"PIN\s+(\d{4})"
+CTT_ORIGINS = ["no-reply@cttexpresso.pt"]
 
 # Sensor Data
 SENSOR_DATA = {
