@@ -762,26 +762,26 @@ SENSOR_DATA = {
     "post_paack_delivered": {},
     "post_paack_delivering": {
         "email": ["notifications@paack.co"],
-        "subject":["está a caminho"],
+        "subject": ["está a caminho"],
     },
     "paack_packages": {},
     "paack_tracking": {},
     # Portuguese CTT
     "post_ctt_delivered": {
         "email": ["no-reply@cttexpresso.pt"],
-        "subject":["já chegou"],
+        "subject": ["já chegou"],
     },
     "post_ctt_delivering": {
         "email": ["no-reply@cttexpresso.pt"],
-        "subject":["está a chegar"],
+        "subject": ["está a chegar"],
     },
     "ctt_packages": {},
     "ctt_tracking": {
-    "pattern": [
-        "[A-Z]{2}[0-9]{9}[A-Z]{2}",  # e.g. RD123456789PT
-        "[0-9]{22}"                  # e.g. 0010000082809458634407
-       ]
-    },
+        "pattern": [
+            "[A-Z]{2}[0-9]{9}[A-Z]{2}",  # e.g. RD123456789PT
+            "[0-9]{22}"                  # e.g. 0010000082809458634407
+           ]
+        },
 }
 
 # Sensor definitions
@@ -1314,7 +1314,7 @@ SENSOR_TYPES: Final[dict[str, SensorEntityDescription]] = {
         icon="mdi:package-variant",
         key="pospt_ctt_delivered",
     ),
-    "post_ctt_delivering": SensorEntityDescription(
+    "post_paack_delivering": SensorEntityDescription(
         name="Paack delivering",
         native_unit_of_measurement="package(s)",
         icon="mdi:truck-delivery",
